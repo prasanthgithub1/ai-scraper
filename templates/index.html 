@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Web Scraper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="noise"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        AI<span class="logo-accent">Scraper</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <p class="tagline">Drop any URL. Get AI-powered insights instantly.</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Scrape Input Section -->
+    <section class="scrape-section">
+      <div class="scrape-card">
+        <div class="scrape-label">
+          <span class="mono">// ENTER TARGET URL</span>
+        </div>
+        <div class="input-row">
+          <div class="input-wrap">
+            <span class="input-prefix">https://</span>
+            <input
+              type="text"
+              id="urlInput"
+              placeholder="techcrunch.com or bbc.com/news ..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button id="scrapeBtn" onclick="startScrape()">
+            <span class="btn-text">Scrape</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <div id="progressBox" class="progress-box hidden">
+          <div class="progress-header">
+            <span class="pulse-dot"></span>
+            <span class="mono" id="progressLabel">Processing...</span>
+          </div>
+          <div id="progressLog" class="progress-log"></div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div id="errorBox" class="error-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- Articles Section -->
+    <section class="articles-section">
+      <div class="section-header">
+        <h2>Scraped Articles</h2>
+        <span class="article-count mono" id="articleCount">{{ articles|length }} articles</span>
+      </div>
+
+      <div class="articles-grid" id="articlesGrid">
+        {% if articles %}
+          {% for article in articles %}
+          <article class="article-card" style="--delay: {{ loop.index0 * 0.07 }}s">
+            <div class="card-top">
+              <span class="card-date mono">{{ article.published_date or 'Unknown date' }}</span>
+              <div class="card-tag">AI Summary</div>
+            </div>
+            <h3 class="card-title">{{ article.title or 'Untitled Article' }}</h3>
+            <p class="card-summary">{{ article.summary or 'No summary available.' }}</p>
+            <div class="card-footer">
+              <a href="{{ article.url }}" target="_blank" class="read-more">
+                Read full article <span>↗</span>
+              </a>
+            </div>
+          </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">◎</div>
+            <p>No articles yet. Enter a URL above to begin scraping.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="mono">Built with Python · HuggingFace · Supabase · Flask</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

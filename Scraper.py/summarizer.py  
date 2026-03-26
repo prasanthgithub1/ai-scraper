@@ -1,0 +1,46 @@
+from transformers import pipeline
+import textwrap
+
+_summarizer = None
+
+
+def get_summarizer():
+    global _summarizer
+    if _summarizer is None:
+        _summarizer = pipeline(
+            "summarization",
+            model="facebook/bart-large-cnn",
+            tokenizer="facebook/bart-large-cnn",
+        )
+    return _summarizer
+
+
+def generate_summary(text: str) -> str:
+    if not text or len(text.strip()) < 100:
+        return "No content available to summarize."
+
+    text = text[:3000]
+    word_count = len(text.split())
+
+    if word_count < 50:
+        return text.strip()
+
+    try:
+        summarizer = get_summarizer()
+        max_len = min(150, max(60, word_count // 3))
+        min_len = min(40, max_len - 10)
+
+        result = summarizer(
+            text,
+            max_length=max_len,
+            min_length=min_len,
+            do_sample=False,
+            truncation=True,
+        )
+        return result[0]["summary_text"].strip()
+    except Exception as e:
+        sentences = text.split(". ")
+        summary = ". ".join(sentences[:4])
+        if not summary.endswith("."):
+            summary += "."
+        return summary

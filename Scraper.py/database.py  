@@ -1,0 +1,58 @@
+from supabase import create_client, Client
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+_client: Client = None
+
+
+def get_client() -> Client:
+    global _client
+    if _client is None:
+        if not SUPABASE_URL or not SUPABASE_KEY:
+            raise Exception(
+                "Supabase credentials missing. Set SUPABASE_URL and SUPABASE_KEY in your .env file."
+            )
+        _client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    return _client
+
+
+def save_article(article: dict):
+    client = get_client()
+    existing = (
+        client.table("articles")
+        .select("id")
+        .eq("url", article["url"])
+        .execute()
+    )
+    if existing.data:
+        return
+
+    client.table("articles").insert(
+        {
+            "title": article.get("title", "Untitled"),
+            "url": article.get("url", ""),
+            "content": article.get("content", ""),
+            "summary": article.get("summary", ""),
+            "published_date": article.get("published_date", None),
+        }
+    ).execute()
+
+
+def get_all_articles():
+    try:
+        client = get_client()
+        result = (
+            client.table("articles")
+            .select("*")
+            .order("created_at", desc=True)
+            .execute()
+        )
+        return result.data or []
+    except Exception as e:
+        print(f"[DB Error] {e}")
+        return []

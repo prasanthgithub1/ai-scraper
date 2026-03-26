@@ -1,0 +1,18 @@
+-- Run this in your Supabase SQL Editor
+-- Go to: https://supabase.com → Your Project → SQL Editor → New Query
+
+CREATE TABLE IF NOT EXISTS articles (
+  id            BIGSERIAL PRIMARY KEY,
+  title         TEXT,
+  url           TEXT UNIQUE,
+  content       TEXT,
+  summary       TEXT,
+  published_date DATE,
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Optional: Enable Row Level Security (RLS) and allow all reads/writes
+ALTER TABLE articles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow all operations" ON articles
+  FOR ALL USING (true) WITH CHECK (true);
